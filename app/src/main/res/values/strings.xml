@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Dosti</string>
+    <string name="app_tagline">Connect. Share. Discover. Stay Together.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="cd_dosti_logo">Dosti app logo</string>
+    <string name="cd_search">Search Dosti</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_messenger">Dosti Messenger</string>
+    <string name="cd_create_post">Create a post</string>
+    <string name="cd_verified">Verified account</string>
+    <string name="cd_encrypted">End-to-end encrypted</string>
+    <string name="cd_back">Navigate back</string>
+</resources>

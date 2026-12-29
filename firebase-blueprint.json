@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public non-PII profile card for a Dosti member",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID (matches document ID)" },
+        "fullName": { "type": "string", "description": "Display full name" },
+        "username": { "type": "string", "description": "Public handle without @" },
+        "bio": { "type": "string", "description": "Profile bio" },
+        "location": { "type": "string", "description": "Optional city/country" },
+        "workplace": { "type": "string", "description": "Optional workplace" },
+        "education": { "type": "string", "description": "Optional education" },
+        "website": { "type": "string", "description": "Optional website URL" },
+        "avatarUrl": { "type": "string", "description": "Optional avatar URL" },
+        "coverUrl": { "type": "string", "description": "Optional cover URL" },
+        "publicKeyBase64": { "type": "string", "description": "ECDH P-256 X.509 public key Base64 for E2EE messaging" },
+        "verified": { "type": "boolean", "description": "Admin-managed verification badge" },
+        "friendsCount": { "type": "integer", "description": "Count of friends" },
+        "followersCount": { "type": "integer", "description": "Count of followers" },
+        "followingCount": { "type": "integer", "description": "Count of following" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ur"] },
+        "postVisibility": { "type": "string", "enum": ["PUBLIC", "FRIENDS", "ONLY_ME"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fullName", "username", "verified", "friendsCount", "followersCount", "followingCount", "preferredLanguage", "postVisibility", "createdAt", "updatedAt"]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Owner-only PII and privacy/security preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "hideOnlineStatus": { "type": "boolean" },
+        "disableReadReceipts": { "type": "boolean" },
+        "whoCanMessage": { "type": "string", "enum": ["EVERYONE", "FRIENDS", "NOBODY"] },
+        "whoCanSendRequests": { "type": "string", "enum": ["EVERYONE", "FRIENDS_OF_FRIENDS"] },
+        "blockedUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "twoFactorEnabled", "hideOnlineStatus", "disableReadReceipts", "whoCanMessage", "whoCanSendRequests", "blockedUids", "updatedAt"]
+    },
+    "SavedPostRef": {
+      "title": "SavedPostRef",
+      "description": "Reference to a bookmarked post inside a user's private saved collection",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "User-scoped notification item",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["FRIEND_REQUEST", "FRIEND_ACCEPT", "REACTION", "COMMENT", "FOLLOW", "MESSAGE", "GROUP_ACTIVITY", "EVENT_INVITE"] },
+        "targetId": { "type": "string" },
+        "text": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "targetId", "text", "readFlag", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Feed post, photo post, poll, or vertical reel",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "content": { "type": "string" },
+        "postType": { "type": "string", "enum": ["TEXT", "PHOTO", "VIDEO", "REEL", "POLL", "BACKGROUND_TEXT", "LINK"] },
+        "audience": { "type": "string", "enum": ["PUBLIC", "FRIENDS", "ONLY_ME"] },
+        "backgroundStyle": { "type": "string", "enum": ["NONE", "TEAL", "SAFFRON", "ROSE", "MIDNIGHT"] },
+        "mediaPreviewKey": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "locationLabel": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "pollOptions": { "type": "array" },
+        "pollCounts": { "type": "object" },
+        "groupId": { "type": "string" },
+        "pageId": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "commentsDisabled": { "type": "boolean" },
+        "sponsoredLabel": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorUsername", "authorVerified", "content", "postType", "audience", "backgroundStyle", "hashtags", "pollOptions", "likesCount", "commentsCount", "sharesCount", "pinned", "commentsDisabled", "sponsoredLabel", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "text": { "type": "string" },
+        "reactionCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "text", "reactionCount", "createdAt"]
+    },
+    "Reaction": {
+      "title": "Reaction",
+      "description": "Per-user reaction on a post",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["LIKE", "LOVE", "CARE", "HAHA", "WOW", "SAD", "ANGRY"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour disappearing story with optional private archiving",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "text": { "type": "string" },
+        "backgroundStyle": { "type": "string", "enum": ["TEAL", "SAFFRON", "ROSE", "MIDNIGHT"] },
+        "audience": { "type": "string", "enum": ["PUBLIC", "FRIENDS", "ONLY_ME"] },
+        "expiresAtMillis": { "type": "integer" },
+        "viewersCount": { "type": "integer" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "text", "backgroundStyle", "audience", "expiresAtMillis", "viewersCount", "archived", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request or accepted friendship edge",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "receiverId", "receiverName", "participantUids", "status", "createdAt", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "One-way follow relationship",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetId", "targetName", "createdAt"]
+    },
+    "CommunityGroup": {
+      "title": "CommunityGroup",
+      "description": "Public, private, or hidden group community",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["PUBLIC", "PRIVATE", "HIDDEN"] },
+        "creatorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "membersCount": { "type": "integer" },
+        "rulesText": { "type": "string" },
+        "bannerKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "privacy", "creatorId", "memberUids", "membersCount", "rulesText", "createdAt", "updatedAt"]
+    },
+    "DostiPage": {
+      "title": "DostiPage",
+      "description": "Public creator or business page",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "followerUids": { "type": "array" },
+        "followersCount": { "type": "integer" },
+        "verified": { "type": "boolean" },
+        "publicPage": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "username", "category", "description", "ownerId", "followerUids", "followersCount", "verified", "publicPage", "createdAt", "updatedAt"]
+    },
+    "CommunityEvent": {
+      "title": "CommunityEvent",
+      "description": "Community event with RSVP tracking",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "location": { "type": "string" },
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "goingUids": { "type": "array" },
+        "interestedUids": { "type": "array" },
+        "publicEvent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "dateLabel", "location", "hostId", "hostName", "goingUids", "interestedUids", "publicEvent", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "E2EE conversation metadata (zero plaintext messages stored)",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "lastCipherPreview": { "type": "string" },
+        "disappearingHours": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastCipherPreview", "disappearingHours", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message envelope (ECDH P-256 + HKDF + AES-256-GCM)",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "ciphertextBase64": { "type": "string" },
+        "ivBase64": { "type": "string" },
+        "senderPublicKeyBase64": { "type": "string" },
+        "encryptionScheme": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["TEXT", "VOICE_NOTE", "ATTACHMENT_META"] },
+        "reactionEmoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "memberUids", "ciphertextBase64", "ivBase64", "senderPublicKeyBase64", "encryptionScheme", "messageType", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User moderation report",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["POST", "PROFILE", "COMMENT", "GROUP", "PAGE", "MESSAGE"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public profile cards"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Owner-only PII and privacy settings"
+    },
+    "/users/{userId}/saved_posts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPostRef" },
+      "description": "Owner-only saved posts"
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User notifications"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "News feed posts, polls, and reels"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on posts"
+    },
+    "/posts/{postId}/reactions/{userId}": {
+      "schema": { "$ref": "#/entities/Reaction" },
+      "description": "Per-user reactions on posts"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour stories"
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests and accepted friendships"
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Followers and following edges"
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/CommunityGroup" },
+      "description": "Public, private, and hidden groups"
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/DostiPage" },
+      "description": "Public pages"
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CommunityEvent" },
+      "description": "Community events"
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private E2EE conversation rooms"
+    },
+    "/conversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "Private E2EE encrypted messages"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Content safety reports"
+    }
+  }
+}
